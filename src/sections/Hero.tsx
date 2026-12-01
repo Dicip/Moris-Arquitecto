@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { trpc } from '@/providers/trpc'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const vertexShader = `
 varying vec2 vUv;
@@ -47,6 +51,7 @@ void main() {
 `
 
 export default function Hero() {
+  const sectionRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const canvasHostRef = useRef<HTMLDivElement>(null)
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null)
@@ -137,6 +142,29 @@ export default function Hero() {
     }
   }, [])
 
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+
+    const ctx = gsap.context(() => {
+      gsap.from('.hero-scroll-reveal', {
+        y: 44,
+        opacity: 0,
+        duration: 0.9,
+        stagger: 0.14,
+        ease: 'power3.out',
+        clearProps: 'transform',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 72%',
+          once: true,
+        },
+      })
+    }, section)
+
+    return () => ctx.revert()
+  }, [])
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     setSubmitError(null)
@@ -159,13 +187,16 @@ export default function Hero() {
   return (
     <section
       id="hero"
+      ref={sectionRef}
       style={{
         position: 'relative',
         width: '100%',
-        minHeight: '700px',
+        minHeight: 'calc(100vh - 64px)',
         backgroundColor: '#0b0b0b',
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 480px), 1fr))',
+        scrollSnapAlign: 'start',
+        scrollMarginTop: '64px',
       }}
     >
       {/* Left: shader */}
@@ -189,6 +220,7 @@ export default function Hero() {
           }}
         />
         <div
+          className="hero-scroll-reveal"
           style={{
             position: 'absolute',
             bottom: 'clamp(24px, 4vw, 48px)',
@@ -238,7 +270,7 @@ export default function Hero() {
           justifyContent: 'center',
         }}
       >
-        <div style={{ maxWidth: '520px', width: '100%', marginLeft: 'auto', marginRight: 'auto' }}>
+        <div className="hero-scroll-reveal" style={{ maxWidth: '520px', width: '100%', marginLeft: 'auto', marginRight: 'auto' }}>
           <p
             style={{
               fontSize: '11px',

@@ -5,12 +5,13 @@ interface HeaderProps {
   forceLight?: boolean
 }
 
-const navItems = ['Servicios', 'Sobre Mí', 'Contacto']
-const sectionIds = ['#capabilities', '#works', '#footer']
+const navItems = ['Filosofía', 'Propuestas', 'Servicios', 'Contacto']
+const sectionIds = ['#philosophy', '#works', '#capabilities', '#hero']
 
 export default function Header({ scrollRef, forceLight = false }: HeaderProps) {
   const [isCompact, setIsCompact] = useState(false)
   const [overHeroRaw, setOverHeroRaw] = useState(true)
+  const [activeIndex, setActiveIndex] = useState<number>(-1)
   const rafRef = useRef<number>(0)
 
   useEffect(() => {
@@ -18,6 +19,17 @@ export default function Header({ scrollRef, forceLight = false }: HeaderProps) {
       const y = scrollRef.current.y
       setIsCompact(y > 100)
       setOverHeroRaw(y < window.innerHeight * 0.85)
+
+      const mid = y + window.innerHeight * 0.4
+      let currentIdx = -1
+      sectionIds.forEach((id, idx) => {
+        const el = document.querySelector(id) as HTMLElement | null
+        if (el && el.offsetTop <= mid) {
+          currentIdx = idx
+        }
+      })
+      setActiveIndex(currentIdx)
+
       rafRef.current = requestAnimationFrame(check)
     }
     rafRef.current = requestAnimationFrame(check)
@@ -76,6 +88,7 @@ export default function Header({ scrollRef, forceLight = false }: HeaderProps) {
             key={item}
             label={item}
             overHero={overHero}
+            isActive={!forceLight && activeIndex === i}
             onClick={() => handleNavClick(i)}
           />
         ))}
@@ -87,10 +100,12 @@ export default function Header({ scrollRef, forceLight = false }: HeaderProps) {
 function NavItem({
   label,
   overHero,
+  isActive,
   onClick,
 }: {
   label: string
   overHero: boolean
+  isActive: boolean
   onClick: () => void
 }) {
   const [hovered, setHovered] = useState(false)
@@ -105,12 +120,13 @@ function NavItem({
       onMouseLeave={() => setHovered(false)}
       onClick={onClick}
       style={{
+        position: 'relative',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         padding: '0 24px',
         fontSize: '13px',
-        fontWeight: 400,
+        fontWeight: isActive ? 500 : 400,
         letterSpacing: '0.08em',
         backgroundColor: hovered ? hoverBg : 'transparent',
         color: hovered ? hoverFg : baseColor,
@@ -123,6 +139,18 @@ function NavItem({
       }}
     >
       {label}
+      {isActive && !hovered && (
+        <span
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            left: '24px',
+            right: '24px',
+            height: '2px',
+            backgroundColor: baseColor,
+          }}
+        />
+      )}
     </button>
   )
 }

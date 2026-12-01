@@ -1,7 +1,43 @@
+import { useEffect, useRef } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
+
 export default function Footer() {
+  const footerRef = useRef<HTMLElement>(null)
+  const wordmarkRef = useRef<HTMLSpanElement>(null)
+
+  useEffect(() => {
+    const footer = footerRef.current
+    const wordmark = wordmarkRef.current
+    if (!footer || !wordmark) return
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        wordmark,
+        { yPercent: 35, opacity: 0.35 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: footer,
+            start: 'top 95%',
+            end: 'bottom bottom',
+            scrub: 0.7,
+          },
+        }
+      )
+    }, footer)
+
+    return () => ctx.revert()
+  }, [])
+
   return (
     <footer
       id="footer"
+      ref={footerRef}
       style={{
         backgroundColor: '#ffffff',
         borderTop: '1px solid #000000',
@@ -11,6 +47,8 @@ export default function Footer() {
         flexDirection: 'column',
         justifyContent: 'space-between',
         overflow: 'hidden',
+        scrollSnapAlign: 'end',
+        scrollMarginTop: '64px',
       }}
     >
       {/* Top: Office Info */}
@@ -64,6 +102,7 @@ export default function Footer() {
         }}
       >
         <span
+          ref={wordmarkRef}
           style={{
             display: 'block',
             fontSize: 'clamp(80px, 18vw, 320px)',

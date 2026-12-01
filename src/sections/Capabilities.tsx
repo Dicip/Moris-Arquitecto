@@ -1,5 +1,8 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const services: { label: string; detail: string }[] = [
   { label: 'Diseño Arquitectónico', detail: 'Casas personalizadas, residencias y planes maestros residenciales desde el concepto hasta la finalización' },
@@ -18,8 +21,62 @@ export default function Capabilities() {
 
   useEffect(() => {
     const video = videoRef.current
-    if (!video) return
-    video.play().catch(() => {})
+    if (video) {
+      video.play().catch(() => {})
+    }
+
+    const section = sectionRef.current
+    if (!section) return
+
+    const ctx = gsap.context(() => {
+      if (video) {
+        gsap.fromTo(
+          video,
+          { yPercent: -10, scale: 1.12 },
+          {
+            yPercent: 10,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          }
+        )
+      }
+
+      gsap.fromTo(
+        '.orbital-svg-container',
+        { rotation: -15 },
+        {
+          rotation: 75,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.5,
+          },
+        }
+      )
+
+      gsap.from('.capability-item', {
+        y: 36,
+        opacity: 0,
+        duration: 0.75,
+        stagger: 0.06,
+        ease: 'power3.out',
+        clearProps: 'transform',
+        scrollTrigger: {
+          trigger: '.capabilities-grid',
+          start: 'top 80%',
+          once: true,
+        },
+      })
+    }, section)
+
+    return () => ctx.revert()
   }, [])
 
   return (
@@ -30,7 +87,13 @@ export default function Capabilities() {
         position: 'relative',
         overflow: 'hidden',
         backgroundColor: '#0b0b0b',
-        padding: 'clamp(100px, 12vw, 160px) clamp(20px, 4vw, 60px)',
+        minHeight: 'calc(100vh - 64px)',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        padding: '88px clamp(20px, 4vw, 60px) 72px',
+        scrollSnapAlign: 'start',
+        scrollMarginTop: '64px',
       }}
     >
       <video
@@ -130,6 +193,7 @@ export default function Capabilities() {
 
         {/* Bullet grid */}
         <ul
+          className="capabilities-grid"
           style={{
             listStyle: 'none',
             padding: 0,
@@ -161,6 +225,7 @@ function BulletItem({
 }) {
   return (
     <li
+      className="capability-item"
       style={{
         backgroundColor: 'rgba(11,11,11,0.55)',
         padding: '28px 32px',

@@ -42,6 +42,36 @@ export default function Philosophy() {
           once: true,
         },
       })
+
+      gsap.fromTo(
+        text,
+        { y: 24 },
+        {
+          y: -24,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.6,
+          },
+        }
+      )
+
+      gsap.fromTo(
+        tagsEl,
+        { y: 48 },
+        {
+          y: -36,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.6,
+          },
+        }
+      )
     }, section)
 
     return () => ctx.revert()
@@ -49,10 +79,16 @@ export default function Philosophy() {
 
   return (
     <section
+      id="philosophy"
       ref={sectionRef}
       style={{
         backgroundColor: '#ffffff',
-        padding: '160px clamp(20px, 4vw, 60px)',
+        minHeight: 'calc(100vh - 64px)',
+        display: 'flex',
+        alignItems: 'center',
+        padding: '96px clamp(20px, 4vw, 60px) 80px',
+        scrollSnapAlign: 'start',
+        scrollMarginTop: '64px',
       }}
     >
       <div

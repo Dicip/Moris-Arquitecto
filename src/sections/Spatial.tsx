@@ -13,6 +13,7 @@ export default function Spatial() {
   useEffect(() => {
     const section = sectionRef.current
     const content = contentRef.current
+    const video = videoRef.current
     if (!section || !content) return
 
     const ctx = gsap.context(() => {
@@ -23,6 +24,32 @@ export default function Spatial() {
         stagger: 0.18,
         ease: 'power3.out',
         delay: 0.4,
+      })
+
+      if (video) {
+        gsap.to(video, {
+          yPercent: 18,
+          scale: 1.08,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        })
+      }
+
+      gsap.to(content, {
+        y: -64,
+        opacity: 0.15,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        },
       })
     }, section)
 
@@ -46,6 +73,7 @@ export default function Spatial() {
         minHeight: '640px',
         overflow: 'hidden',
         backgroundColor: '#0b0b0b',
+        scrollSnapAlign: 'start',
       }}
     >
       <video
@@ -172,6 +200,41 @@ export default function Spatial() {
           </button>
         </div>
       </div>
+
+      {/* Scroll indicator */}
+      <button
+        type="button"
+        onClick={() => document.querySelector('#philosophy')?.scrollIntoView({ behavior: 'smooth' })}
+        aria-label="Bajar a la siguiente sección"
+        style={{
+          position: 'absolute',
+          bottom: '32px',
+          left: 'clamp(32px, 4.5vw, 72px)',
+          zIndex: 3,
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          background: 'transparent',
+          border: 'none',
+          color: 'rgba(255,255,255,0.68)',
+          fontSize: '10px',
+          letterSpacing: '0.24em',
+          textTransform: 'uppercase',
+          cursor: 'pointer',
+          padding: 0,
+          fontFamily: 'inherit',
+        }}
+      >
+        <span
+          style={{
+            display: 'inline-block',
+            width: '28px',
+            height: '1px',
+            backgroundColor: 'rgba(255,255,255,0.5)',
+          }}
+        />
+        <span>Desliza para explorar</span>
+      </button>
     </section>
   )
 }

@@ -9,6 +9,7 @@ import Spatial from './sections/Spatial'
 import Footer from './sections/Footer'
 import Preloader from './sections/Preloader'
 import ProjectDetail from './pages/RoomDetail'
+import SectionNav from './components/SectionNav'
 
 function App() {
   const scrollRef = useRef({ y: 0, speed: 0 })
@@ -49,6 +50,7 @@ function App() {
             <ProjectDetail projectId={currentProjectId} onBack={handleBack} />
           ) : (
             <main>
+              <SectionNav />
               <Spatial />
               <Philosophy />
               <Works scrollRef={scrollRef} onSelectRoom={handleSelectProject} />
